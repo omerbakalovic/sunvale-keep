@@ -2,6 +2,10 @@
 
 Originalna HTML5 Canvas tower-defense kampanja koja spaja tempo obrane staze s atmosferom klasične fantasy strategije. Svi nazivi, mape, likovi, kule i vizualni identitet napravljeni su posebno za ovaj projekt.
 
+## Igraj online
+
+[Pokreni Sunvale Keep](https://sunvale-keep.vercel.app/)
+
 ## Pokretanje
 
 Igru možeš otvoriti izravno preko `index.html`. Za pouzdanije učitavanje asseta pokreni lokalni server iz ove mape:
