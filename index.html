@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#193b2a" />
+  <title>Sunvale Keep — Tower Defense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=campaign-5" />
+</head>
+<body>
+  <div class="rotate-notice" role="status">
+    <span aria-hidden="true">↻</span>
+    <strong>Okreni telefon vodoravno</strong>
+    <small>Igra je prilagođena landscape prikazu.</small>
+  </div>
+  <main class="game-shell">
+    <header class="brand-row">
+      <div class="brand-mark" aria-hidden="true">☀</div>
+      <div>
+        <h1>SUNVALE <span>KEEP</span></h1>
+        <p>Obrana doline</p>
+      </div>
+      <div class="header-actions">
+        <button id="techBtn" class="round-button tech-button" title="Tehnološko stablo" aria-label="Otvori tehnološko stablo">
+          <span aria-hidden="true">⚒</span><i id="techBadge" class="tech-badge">0</i>
+        </button>
+        <button id="codexBtn" class="round-button codex-button" title="Enciklopedija neprijatelja" aria-label="Otvori enciklopediju neprijatelja">▤</button>
+        <button id="soundBtn" class="round-button" title="Zvuk" aria-label="Uključi ili isključi zvuk">♪</button>
+        <button id="pauseBtn" class="round-button" title="Pauza" aria-label="Pauziraj igru">Ⅱ</button>
+        <button id="speedBtn" class="speed-button" title="Brzina igre" aria-label="Promijeni brzinu">1×</button>
+      </div>
+    </header>
+
+    <section id="gameFrame" class="game-frame">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Sunvale Keep igriva mapa"></canvas>
+
+      <div class="hud hud-left" aria-live="polite">
+        <div class="hud-chip lives"><span class="icon">♥</span><b id="livesText">20</b></div>
+        <div class="hud-chip coins"><span class="icon">●</span><b id="coinsText">260</b></div>
+        <div class="hud-chip wave"><span>VAL</span><b id="waveText">1 / 10</b></div>
+      </div>
+
+      <div id="bossBar" class="boss-bar hidden">
+        <div class="boss-title"><span>ČUVAR TRNJA</span><b id="bossHpText">100%</b></div>
+        <div class="boss-track"><i id="bossFill"></i></div>
+      </div>
+
+      <aside id="towerPanel" class="tower-panel hidden" aria-label="Izbornik kula">
+        <div class="panel-heading">
+          <div>
+            <small id="panelEyebrow">IZGRADI</small>
+            <h2 id="panelTitle">Odaberi kulu</h2>
+          </div>
+          <button id="closePanel" class="close-button" aria-label="Zatvori">×</button>
+        </div>
+        <p id="panelDescription" class="panel-description">Postavi obranu na označeno mjesto.</p>
+        <div id="towerChoices" class="tower-choices"></div>
+        <div id="towerActions" class="tower-actions hidden"></div>
+      </aside>
+
+      <div id="heroCard" class="hero-card">
+        <button id="heroButton" class="hero-portrait" aria-label="Odaberi junakinju Lumu">
+          <span id="heroLevel">1</span>
+        </button>
+        <div class="hero-info">
+          <small>JUNAKINJA • SUNČANI RED</small>
+          <strong>Luma</strong>
+          <div class="hero-health"><i id="heroHealth"></i></div>
+          <div class="hero-xp"><i id="heroXp"></i></div>
+          <small id="heroStatus" class="hero-status">0 / 100 XP</small>
+        </div>
+        <span id="heroHint" class="hero-hint">Klik na Lumu<br><b>Desni klik: pomak</b></span>
+        <div class="hero-skills">
+          <button id="heroSkillButton" class="hero-skill" aria-label="Aktiviraj Sunčevu novu">
+            <span>☀</span><small id="heroSkillText">Q</small>
+          </button>
+          <button id="heroSupportButton" class="hero-skill hero-skill-support" aria-label="Aktiviraj Sunčani zavjet">
+            <span>✚</span><small id="heroSupportText">L3</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="heroCommandBanner" class="hero-command-banner hidden">
+        <span>◆</span><b>LUMA ODABRANA</b><small>klik na tlo: brani • klik na metu: napadni • Q: Nova • E: Zavjet</small>
+      </div>
+
+      <button id="militiaButton" class="militia-control" aria-label="Pozovi miliciju">
+        <span class="militia-icon">⚔</span>
+        <span><small>POJAČANJE</small><b>Milicija</b></span>
+        <i id="militiaCooldown">R</i>
+      </button>
+
+      <div id="militiaCommandBanner" class="hero-command-banner militia-banner hidden">
+        <span>⚔</span><b>POSTAVI MILICIJU</b><small>klikni bilo gdje na mapi • Esc za odustajanje</small>
+      </div>
+
+      <div class="wave-control">
+        <div id="nextWaveInfo" class="next-wave-info">
+          <div><small>SLJEDEĆI VAL</small><b id="waveCountdown">00:15</b></div>
+          <strong id="wavePreview">14 × Trnčić</strong>
+        </div>
+        <button id="startWaveBtn" class="start-wave-button">
+          <span class="play-triangle">▶</span>
+          <span><b>POKRENI RANIJE</b><small id="earlyBonus">+30 zlata</small></span>
+        </button>
+      </div>
+
+      <aside id="enemyInspector" class="enemy-inspector hidden" aria-label="Statistike neprijatelja">
+        <button id="closeEnemyInspector" class="close-button enemy-inspector-close" aria-label="Zatvori statistike neprijatelja">×</button>
+        <div id="enemyInspectorContent"></div>
+      </aside>
+
+      <section id="enemyCodex" class="codex-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="codexTitle">
+        <div class="codex-book">
+          <div class="codex-heading">
+            <div>
+              <small>BESTIJARIJ DOLINE</small>
+              <h2 id="codexTitle">Enciklopedija neprijatelja</h2>
+              <p>Upoznaj njihove napade, oklop, otpornosti i slabosti.</p>
+            </div>
+            <button id="closeCodex" class="close-button codex-close" aria-label="Zatvori enciklopediju">×</button>
+          </div>
+          <div class="codex-legend" aria-label="Vrste štete">
+            <span>⚔ Melee</span><span>➹ Strijele</span><span>● Eksplozija</span><span>✦ Magija</span>
+          </div>
+          <div id="codexGrid" class="codex-grid"></div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+      <div id="tooltip" class="tooltip hidden"></div>
+
+      <div id="startScreen" class="screen-overlay start-screen">
+        <div class="sun-emblem"><span>✦</span></div>
+        <p id="campaignKicker" class="kicker">KAMPANJA SUNČANE DOLINE</p>
+        <h2 id="campaignTitle">Sunvale <span>Keep</span></h2>
+        <p id="campaignIntro" class="intro">Odaberi bojište, razvij vojsku i povedi Lumu kroz obranu doline.</p>
+        <div id="levelSelect" class="level-select" aria-label="Odabir nivoa" aria-live="polite"></div>
+        <div class="campaign-actions">
+          <button id="playBtn" class="primary-button">BRANI DOLINU <span>→</span></button>
+          <button id="openTechFromCampaign" class="secondary-button"><span aria-hidden="true">⚒</span> TEHNOLOGIJE</button>
+        </div>
+        <small>Miš / dodir za gradnju • Desni klik pomiče Lumu • R poziva miliciju</small>
+      </div>
+
+      <div id="endScreen" class="screen-overlay end-screen hidden">
+        <div id="endEmblem" class="end-emblem">★</div>
+        <p id="endKicker" class="kicker">DOLINA JE SIGURNA</p>
+        <h2 id="endTitle">Pobjeda!</h2>
+        <p id="endMessage" class="intro"></p>
+        <div class="result-grid">
+          <div><span>★</span><b id="resultStars">3</b><small>zvjezdice</small></div>
+          <div><span>◉</span><b id="resultKills">0</b><small>poraženo</small></div>
+          <div><span>⌁</span><b id="resultTime">0:00</b><small>vrijeme</small></div>
+        </div>
+        <div class="end-actions">
+          <button id="restartBtn" class="primary-button">IGRAJ PONOVNO <span>↻</span></button>
+          <div class="end-secondary-actions">
+            <button id="campaignBtn" class="secondary-button">ODABERI MAPU</button>
+            <button id="endTechBtn" class="secondary-button"><span aria-hidden="true">⚒</span> TEHNOLOGIJE</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="pauseScreen" class="pause-screen hidden">
+        <div><span>Ⅱ</span><h2>Pauzirano</h2><p>Klikni bilo gdje za nastavak.</p></div>
+      </div>
+
+      <section id="techTree" class="tech-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="techTitle">
+        <div class="tech-book">
+          <div class="tech-heading">
+            <div>
+              <small>RATNO VIJEĆE SUNČANE DOLINE</small>
+              <h2 id="techTitle">Tehnološko stablo</h2>
+              <p>Uloži osvojene zvijezde u trajne nadogradnje kula i jedinica.</p>
+            </div>
+            <div class="tech-heading-actions">
+              <div class="tech-star-count" title="Slobodne zvijezde">
+                <span aria-hidden="true">★</span>
+                <strong id="techStars">0</strong>
+                <small>SLOBODNO</small>
+              </div>
+              <button id="closeTech" class="close-button tech-close" aria-label="Zatvori tehnološko stablo">×</button>
+            </div>
+          </div>
+          <div id="techBranches" class="tech-branches" aria-live="polite"></div>
+          <div class="tech-footer">
+            <p id="techHint">Zvijezde osvajaš najboljim rezultatom na svakom nivou.</p>
+            <button id="resetTech" class="secondary-button tech-reset">PONIŠTI STABLO</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <footer>
+      <span>Sunvale Keep</span>
+      <span>Originalni dizajn i grafika • HTML5 Canvas</span>
+      <span id="bestScore">Najbolje: —</span>
+    </footer>
+  </main>
+  <script src="game.js?v=campaign-5"></script>
+</body>
+</html>
