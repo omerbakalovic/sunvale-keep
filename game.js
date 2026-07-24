@@ -204,11 +204,12 @@
         { x: 974, y: 518 }, { x: 1087, y: 459 }, { x: 1137, y: 356 },
         { x: 1212, y: 316 }, { x: 1310, y: 306 }
       ]],
+      // Plac elipse dodiruju bankinu; nijedan plac ne stoji odvojen u travi.
       slots: [
-        { x: 260, y: 420, routeId: 0 }, { x: 345, y: 235, routeId: 0 },
-        { x: 490, y: 235, routeId: 0 }, { x: 690, y: 255, routeId: 0 },
-        { x: 545, y: 405, routeId: 0 }, { x: 745, y: 420, routeId: 0 },
-        { x: 1080, y: 550, routeId: 0 }, { x: 1060, y: 355, routeId: 0 }
+        { x: 256, y: 397, routeId: 0 }, { x: 343, y: 234, routeId: 0 },
+        { x: 481, y: 235, routeId: 0 }, { x: 679, y: 256, routeId: 0 },
+        { x: 563, y: 404, routeId: 0 }, { x: 739, y: 448, routeId: 0 },
+        { x: 1070, y: 531, routeId: 0 }, { x: 1067, y: 358, routeId: 0 }
       ],
       waves: [
         [["sprout", 14]], [["sprout", 20], ["raider", 4]],
@@ -251,15 +252,17 @@
           { x: 1310, y: 352 }
         ]
       ],
+      // Oba prilaza i zajednička dionica imaju placeve tik uz bankinu.
       slots: [
-        { x: 130, y: 112, routeId: 0 }, { x: 255, y: 263, routeId: 0 },
-        { x: 380, y: 172, routeId: 0 }, { x: 520, y: 225, routeId: 0 },
-        { x: 350, y: 610, routeId: 1 }, { x: 400, y: 510, routeId: 1 },
-        { x: 480, y: 420, routeId: 1 },
-        { x: 580, y: 370, routeId: 0 },
-        { x: 665, y: 290, routeId: 0 }, { x: 745, y: 418, routeId: 1 },
-        { x: 880, y: 278, routeId: 0 }, { x: 1015, y: 410, routeId: 1 },
-        { x: 1150, y: 284, routeId: 0 }
+        { x: 128, y: 130, routeId: 0 }, { x: 257, y: 255, routeId: 0 },
+        { x: 378, y: 178, routeId: 0 }, { x: 515, y: 236, routeId: 0 },
+        { x: 354, y: 612, routeId: 1 }, { x: 402, y: 511, routeId: 1 },
+        { x: 481, y: 421, routeId: 1 },
+        // Bomber kill-zone lijevo od račvanja: dodiruje obje prilazne bankine.
+        { x: 540, y: 373, routeId: 0 },
+        { x: 663, y: 298, routeId: 0 }, { x: 743, y: 405, routeId: 1 },
+        { x: 880, y: 290, routeId: 0 }, { x: 1015, y: 401, routeId: 1 },
+        { x: 1150, y: 299, routeId: 0 }
       ],
       waves: [
         [["sprout", 12, "split"], ["harpy", 2, "split", "single"]],
