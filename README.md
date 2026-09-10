@@ -19,6 +19,8 @@ Zatim otvori `http://127.0.0.1:4173`.
 ## Kontrole
 
 - Klikni kameni krug za gradnju ili upravljanje kulom.
+- Prije prvog vala imaš neograničeno vrijeme za gradnju i raspored Lume; pritisni **Pokreni prvi val** kada si spreman.
+- Strijelcima i magijskim tornjevima možeš odabrati prioritet **Zrak**. Prvo gađaju harpije u dometu, a zatim kopnene mete.
 - Na telefonu koristi dodir; za najbolji pregled okreni uređaj vodoravno.
 - Klikni Lumu na mapi ili njen portret, zatim klikni tlo da je premjestiš.
 - Dok je Luma odabrana, klik na neprijatelja izdaje naredbu za fokusirani napad.
@@ -26,8 +28,8 @@ Zatim otvori `http://127.0.0.1:4173`.
 - `Q` ili sunčani gumb aktivira Luminu sposobnost **Sunčeva nova**.
 - Od treće razine `E` aktivira **Sunčani zavjet**, koji liječi i privremeno pojačava obližnju pješadiju.
 - `R` ili gumb **Milicija** aktivira postavljanje privremenog pojačanja bilo gdje na mapi.
-- `W` pokreće sljedeći val prije isteka odbrojavanja i donosi bonus zlato.
-- `Space` pauzira igru.
+- `W` pokreće prvi val ili sljedeći val prije isteka odbrojavanja. Bonus zlato dobijaš za ranije pokretanje kasnijih valova.
+- `Space` pauzira igru. Meni pauze nudi nastavak, novi pokušaj i izbor mape; `Esc` otkazuje aktivnu komandu ili otvara/zatvara pauzu.
 - `1`, `2` i `3` mijenjaju brzinu.
 - Gumb **Tehnologije** otvara trajno stablo nadogradnji između nivoa.
 
@@ -42,7 +44,17 @@ Zatim otvori `http://127.0.0.1:4173`.
 - strijelci i magija gađaju zrak; mortar i pješadija ostaju specijalizovani za zemaljske mete
 - jednostavno trajno tehnološko stablo za štetu, domet i brzinu kula te HP, štetu i obuku jedinica
 - kontrolisana junakinja sa stvarnim HP-om, blokiranjem jedne mete, padom, respawnom i šest razina napretka
-- automatsko pokretanje valova s odbrojavanjem i bonusom za raniji početak
+- ručna priprema prvog vala, zatim automatsko pokretanje kasnijih valova s odbrojavanjem i bonusom za raniji početak
+- prikaz živih, dolazećih i preostalih neprijatelja te napretka trenutnog vala
 - globalno pozivanje tročlane milicije koja privremeno blokira cestu
 - proceduralne animacije, čestice i Web Audio efekti
 - responsive sučelje te lokalno spremanje najboljeg rezultata, zvjezdica i tehnoloških nadogradnji
+
+## Provjere prije objave
+
+```powershell
+npm.cmd run build
+npm.cmd test
+```
+
+Build provjerava sintaksu kompletne skripte. Testovi pokrivaju pripremu, odbrojavanje i bonus, prioritete meta, napredak vala, pauzu i klik na plac u gužvi. Vercel izvršava oba koraka prije objave.

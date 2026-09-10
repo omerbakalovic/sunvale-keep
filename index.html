@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=campaign-5" />
+  <link rel="stylesheet" href="styles.css?v=tactics-6" />
 </head>
 <body>
   <div class="rotate-notice" role="status">
@@ -22,7 +22,7 @@
       <div class="brand-mark" aria-hidden="true">☀</div>
       <div>
         <h1>SUNVALE <span>KEEP</span></h1>
-        <p>Obrana doline</p>
+        <p id="battleSubtitle">Obrana doline</p>
       </div>
       <div class="header-actions">
         <button id="techBtn" class="round-button tech-button" title="Tehnološko stablo" aria-label="Otvori tehnološko stablo">
@@ -100,12 +100,13 @@
 
       <div class="wave-control">
         <div id="nextWaveInfo" class="next-wave-info">
-          <div><small>SLJEDEĆI VAL</small><b id="waveCountdown">00:15</b></div>
+          <div><small id="waveInfoLabel">PRIPREMA ODBRANE</small><b id="waveCountdown">SPREMNI?</b></div>
           <strong id="wavePreview">14 × Trnčić</strong>
+          <div id="waveProgress" class="wave-progress hidden" role="progressbar" aria-label="Završenost vala" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="waveProgressFill"></i></div>
         </div>
         <button id="startWaveBtn" class="start-wave-button">
           <span class="play-triangle">▶</span>
-          <span><b>POKRENI RANIJE</b><small id="earlyBonus">+30 zlata</small></span>
+          <span><b id="waveButtonLabel">POKRENI PRVI VAL</b><small id="earlyBonus">izgradi odbranu pa kreni</small></span>
         </button>
       </div>
 
@@ -166,8 +167,15 @@
         </div>
       </div>
 
-      <div id="pauseScreen" class="pause-screen hidden">
-        <div><span>Ⅱ</span><h2>Pauzirano</h2><p>Klikni bilo gdje za nastavak.</p></div>
+      <div id="pauseScreen" class="pause-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+        <div class="pause-menu">
+          <span class="pause-emblem">Ⅱ</span><h2 id="pauseTitle">Pauzirano</h2>
+          <p>Predah za novi plan.</p>
+          <button id="resumeBtn" class="primary-button">NASTAVI IGRU</button>
+          <button id="pauseRestartBtn" class="secondary-button">PONOVI NIVO</button>
+          <button id="pauseCampaignBtn" class="secondary-button">ODABERI MAPU</button>
+          <small>Ponovni pokušaj i izbor mape prekidaju ovu bitku.</small>
+        </div>
       </div>
 
       <section id="techTree" class="tech-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="techTitle">
@@ -202,6 +210,6 @@
       <span id="bestScore">Najbolje: —</span>
     </footer>
   </main>
-  <script src="game.js?v=campaign-5"></script>
+  <script src="game.js?v=tactics-6"></script>
 </body>
 </html>

@@ -56,6 +56,8 @@
     panelEyebrow: $("panelEyebrow"), panelTitle: $("panelTitle"), panelDescription: $("panelDescription"),
     closePanel: $("closePanel"), startWave: $("startWaveBtn"), wavePreview: $("wavePreview"),
     earlyBonus: $("earlyBonus"), nextWaveInfo: $("nextWaveInfo"), waveCountdown: $("waveCountdown"),
+    waveInfoLabel: $("waveInfoLabel"), waveButtonLabel: $("waveButtonLabel"),
+    waveProgress: $("waveProgress"), waveProgressFill: $("waveProgressFill"), battleSubtitle: $("battleSubtitle"),
     heroCard: $("heroCard"), heroButton: $("heroButton"), heroLevel: $("heroLevel"),
     heroHealth: $("heroHealth"), heroXp: $("heroXp"), heroStatus: $("heroStatus"), heroHint: $("heroHint"),
     heroSkill: $("heroSkillButton"), heroSkillText: $("heroSkillText"),
@@ -68,6 +70,7 @@
     endEmblem: $("endEmblem"), endKicker: $("endKicker"), endTitle: $("endTitle"), endMessage: $("endMessage"),
     resultStars: $("resultStars"), resultKills: $("resultKills"), resultTime: $("resultTime"),
     pause: $("pauseBtn"), pauseScreen: $("pauseScreen"), speed: $("speedBtn"), sound: $("soundBtn"),
+    resume: $("resumeBtn"), pauseRestart: $("pauseRestartBtn"), pauseCampaign: $("pauseCampaignBtn"),
     techButton: $("techBtn"), techBadge: $("techBadge"), techTree: $("techTree"), closeTech: $("closeTech"),
     techStars: $("techStars"), techBranches: $("techBranches"), resetTech: $("resetTech"), techHint: $("techHint"),
     toast: $("toast"), tooltip: $("tooltip"), bestScore: $("bestScore"),
@@ -415,6 +418,7 @@
     paths = activeLevel.paths;
     slots = activeLevel.slots.map((slot, id) => ({ ...slot, id, tower: null }));
     mapImage = levelMaps[activeLevelIndex];
+    ui.battleSubtitle.textContent = activeLevel.subtitle;
     buildPath();
     saveCampaignProgress();
   }
@@ -426,7 +430,7 @@
       started: false, paused: false, ended: false, speed: 1,
       levelId: activeLevel.id,
       lives: activeLevel.lives, coins: activeLevel.coins, waveIndex: 0, waveActive: false,
-      intermission: WAVE_COUNTDOWN, spawnQueue: [], spawnClock: 0,
+      preparing: true, intermission: WAVE_COUNTDOWN, spawnQueue: [], spawnClock: 0,
       enemies: [], soldiers: [], projectiles: [], particles: [], floaters: [],
       selectedSlot: null, selectedTower: null, inspectedEnemy: null, kills: 0, elapsed: 0,
       flash: 0, airWarningShown: false,
@@ -452,6 +456,8 @@
     ui.enemyInspector.classList.add("hidden");
     ui.speed.textContent = "1×";
     ui.pause.textContent = "Ⅱ";
+    ui.pause.setAttribute("aria-label", "Pauziraj igru");
+    ui.tooltip.classList.add("hidden");
     hoveredEnemy = null; codexPausedGame = false; techPausedGame = false;
   }
 
@@ -502,12 +508,13 @@
   function startWave() {
     if (!state.started || state.paused || state.waveActive || state.ended || state.waveIndex >= waves.length) return;
     ensureAudio();
-    const bonus = Math.max(0, Math.round(EARLY_BONUS_MAX * state.intermission / WAVE_COUNTDOWN));
+    const bonus = state.preparing ? 0 : Math.max(0, Math.round(EARLY_BONUS_MAX * state.intermission / WAVE_COUNTDOWN));
     if (bonus) {
       state.coins += bonus;
       addFloater(W - 175, 92, `+${bonus} rano!`, "#ffd44f", 1.2);
       showToast(`Hrabar početak: +${bonus} zlata`);
     }
+    state.preparing = false;
     state.waveActive = true;
     state.spawnQueue = getWaveQueue(state.waveIndex);
     state.spawnClock = .2;
@@ -566,7 +573,7 @@
 
   function update(dt) {
     if (!state.started || state.paused || state.ended) return;
-    state.elapsed += dt;
+    if (!state.preparing) state.elapsed += dt;
     state.flash = Math.max(0, state.flash - dt * 3);
 
     if (state.waveActive) {
@@ -576,7 +583,7 @@
         if (next.wait) state.spawnClock = next.wait;
         else { spawnEnemy(next); state.spawnClock = next.gap; }
       }
-    } else if (state.waveIndex < waves.length) {
+    } else if (!state.preparing && state.waveIndex < waves.length) {
       state.intermission -= dt;
       if (state.intermission <= 0) startWave();
     }
@@ -734,13 +741,15 @@
         }
         continue;
       }
-      let target = tower.target && !tower.target.dead
+      const airPriority = tower.targetPriority === "air" && (tower.type === "archer" || tower.type === "mage");
+      let target = !airPriority && tower.cooldown > 0 && tower.target && !tower.target.dead
         && towerCanTargetEnemy(tower.type, tower.target)
         && distance(slot, tower.target) <= stats.range ? tower.target : null;
       if (!target) {
         target = state.enemies
           .filter(e => !e.dead && towerCanTargetEnemy(tower.type, e) && distance(slot, e) <= stats.range)
-          .sort((a, b) => enemyThreat(b) - enemyThreat(a))[0];
+          .sort((a, b) => (airPriority ? Number(isFlying(b)) - Number(isFlying(a)) : 0)
+            || enemyThreat(b) - enemyThreat(a))[0];
       }
       tower.target = target;
       if (target) tower.angle = Math.atan2(target.y - slot.y, target.x - slot.x);
@@ -1664,12 +1673,23 @@
       ? `Tehnološko stablo • ${freeTechStars} slobodnih zvijezda`
       : "Tehnološko stablo";
     ui.wave.textContent = `${Math.min(state.waveIndex + 1, waves.length)} / ${waves.length}`;
-    ui.wavePreview.textContent = waveLabel(state.waveIndex);
-    const bonus = Math.max(0, Math.round(EARLY_BONUS_MAX * state.intermission / WAVE_COUNTDOWN));
+    const queued = state.spawnQueue.filter(entry => entry.type).length;
+    const alive = state.enemies.filter(enemy => !enemy.dead).length;
+    const total = (waves[state.waveIndex] || []).reduce((sum, [, count]) => sum + count, 0);
+    const cleared = total ? Math.round((total - queued - alive) / total * 100) : 100;
+    ui.waveInfoLabel.textContent = state.preparing ? "PRIPREMA ODBRANE" : state.waveActive ? "TRENUTNI VAL" : "SLJEDEĆI VAL";
+    ui.wavePreview.textContent = state.waveActive
+      ? `${alive} na mapi · ${queued} dolazi · ${alive + queued} preostalo`
+      : waveLabel(state.waveIndex);
+    ui.waveProgress.classList.toggle("hidden", !state.waveActive);
+    ui.waveProgress.setAttribute("aria-valuenow", String(Math.max(0, Math.min(100, cleared))));
+    ui.waveProgressFill.style.width = `${Math.max(0, Math.min(100, cleared))}%`;
+    const bonus = state.preparing ? 0 : Math.max(0, Math.round(EARLY_BONUS_MAX * state.intermission / WAVE_COUNTDOWN));
     const secondsLeft = Math.max(0, Math.ceil(state.intermission));
-    ui.waveCountdown.textContent = state.waveActive ? "BORBA" : `00:${String(secondsLeft).padStart(2,"0")}`;
-    ui.earlyBonus.textContent = state.waveActive ? "val je u toku" : bonus ? `+${bonus} zlata` : "kreće automatski";
-    ui.startWave.disabled = state.waveActive || state.waveIndex >= waves.length || !state.started || state.ended;
+    ui.waveCountdown.textContent = state.preparing ? "SPREMNI?" : state.waveActive ? "BORBA" : `00:${String(secondsLeft).padStart(2,"0")}`;
+    ui.waveButtonLabel.textContent = state.preparing ? "POKRENI PRVI VAL" : state.waveActive ? `${alive + queued} PREOSTALO` : "POKRENI RANIJE";
+    ui.earlyBonus.textContent = state.preparing ? "izgradi odbranu pa kreni" : state.waveActive ? "val je u toku" : bonus ? `+${bonus} zlata` : "kreće automatski";
+    ui.startWave.disabled = state.paused || state.waveActive || state.waveIndex >= waves.length || !state.started || state.ended;
     ui.startWave.classList.toggle("hidden", state.waveIndex >= waves.length);
     ui.nextWaveInfo.classList.toggle("hidden", state.waveIndex >= waves.length);
     const hero = state.hero;
@@ -1768,6 +1788,13 @@
       : `<span>ŠTETA<b>${stats.damage}</b></span><span>DOMET<b>${stats.range}</b></span><span>BRZINA<b>${(1 / stats.rate).toFixed(1)}</b></span>`;
     ui.towerActions.innerHTML = `
       <div class="tower-stats">${statMarkup}</div>
+      ${tower.type === "archer" || tower.type === "mage" ? `
+        <div class="target-priority" role="group" aria-label="Prioritet mete">
+          <small>PRIORITET METE</small>
+          <button data-priority="first" aria-pressed="${tower.targetPriority !== "air"}">Najbliži izlazu</button>
+          <button data-priority="air" aria-pressed="${tower.targetPriority === "air"}">Zrak</button>
+          <p>Prioritet Zrak prvo cilja harpije; bez njih napada kopnene mete.</p>
+        </div>` : ""}
       <button class="action-button upgrade" ${tower.level >= 3 || state.coins < upgradeCost ? "disabled" : ""}>
         <span>${tower.level >= 3 ? "Najviša razina" : `Nadogradi na ${tower.level + 1}`}</span><b>${tower.level >= 3 ? "★" : `● ${upgradeCost}`}</b>
       </button>
@@ -1775,6 +1802,13 @@
     const upgrade = ui.towerActions.querySelector(".upgrade");
     if (tower.level < 3) upgrade.addEventListener("click", () => upgradeTower(slot, upgradeCost));
     ui.towerActions.querySelector(".sell").addEventListener("click", () => sellTower(slot));
+    ui.towerActions.querySelectorAll("[data-priority]").forEach(button => button.addEventListener("click", () => {
+      tower.targetPriority = button.dataset.priority;
+      tower.target = null;
+      ui.towerActions.querySelectorAll("[data-priority]").forEach(choice =>
+        choice.setAttribute("aria-pressed", String(choice.dataset.priority === tower.targetPriority)));
+      playSound("click");
+    }));
     ui.towerPanel.classList.remove("hidden");
   }
 
@@ -1796,7 +1830,7 @@
     const base = towerTypes[type];
     if (slot.tower || state.coins < base.cost) return;
     state.coins -= base.cost;
-    slot.tower = { type, level: 1, cooldown: .2, angle: -Math.PI / 2, anim: 1, invested: base.cost, target: null, respawnClock: 0 };
+    slot.tower = { type, level: 1, cooldown: .2, angle: -Math.PI / 2, anim: 1, invested: base.cost, target: null, targetPriority: "first", respawnClock: 0 };
     state.selectedTower = slot.tower;
     burst(slot.x, slot.y - 10, "#fff0a0", 16, 1.1);
     playSound("build");
@@ -2177,6 +2211,11 @@
       : 0;
     if (state.militiaMode && event.button !== 2) { spawnMilitia(p); return; }
     if (event.button === 2) { commandHero(p); return; }
+    // Build pads keep their click area when a crowd passes over them.
+    // Explicit hero commands still take precedence over tower selection.
+    const slot = slots.filter(s => distance(s,p) < (touchInput ? touchRadius : 36))
+      .sort((a,b) => distance(a,p) - distance(b,p))[0];
+    if (slot && !state.hero.selected) { openSlot(slot); playSound("click"); return; }
     const enemy = enemyAtPoint(p, touchInput ? 28 : 12, touchInput ? touchRadius : 27);
     if (enemy) {
       if (state.hero.selected && !state.hero.dead) commandHeroAttack(enemy);
@@ -2186,7 +2225,6 @@
     if (!state.hero.dead && distance(state.hero,p) < (touchInput ? touchRadius : 31)) {
       setHeroSelected(!state.hero.selected); closePanel(); playSound("click"); return;
     }
-    const slot=slots.find(s=>distance(s,p)<(touchInput ? touchRadius : 36));
     if (slot) {openSlot(slot);playSound("click");return;}
     if (state.hero.selected) { commandHero(p); return; }
     closePanel();
@@ -2321,9 +2359,14 @@
 
   function togglePause(force) {
     if (!state.started || state.ended) return;
+    if (!ui.codex.classList.contains("hidden") || !ui.techTree.classList.contains("hidden")) return;
     state.paused=typeof force==="boolean"?force:!state.paused;
     ui.pauseScreen.classList.toggle("hidden",!state.paused);ui.pause.textContent=state.paused?"▶":"Ⅱ";
-    if (!state.paused) lastTime=performance.now();
+    ui.pause.setAttribute("aria-label", state.paused ? "Nastavi igru" : "Pauziraj igru");
+    ui.tooltip.classList.add("hidden");
+    if (state.paused) ui.resume.focus();
+    updateHud();
+    if (!state.paused) { lastTime=performance.now(); ui.pause.focus(); }
   }
 
   function showToast(message) {
@@ -2353,10 +2396,40 @@
   }
 
   function beginGame() {
-    ensureAudio();state.started=true;ui.startScreen.classList.add("hidden");ui.startWave.disabled=false;showToast(`${activeLevel.name}: prvi val kreće za ${WAVE_COUNTDOWN} sekundi`);playSound("complete");updateHud();
+    ensureAudio();state.started=true;ui.startScreen.classList.add("hidden");ui.startWave.disabled=false;showToast("Izgradi kule, postavi Lumu, pa pokreni prvi val.");playSound("complete");updateHud();
   }
 
   function restartGame() {resetState();state.started=true;ui.startScreen.classList.add("hidden");ui.endScreen.classList.add("hidden");showToast(`${activeLevel.name}: nova obrana počinje!`);lastTime=performance.now();updateHud();}
+
+  function handleKeyDown(event) {
+    if (event.repeat) return;
+    if (event.key === "Escape") {
+      if (!ui.techTree.classList.contains("hidden")) closeTechTree();
+      else if (!ui.codex.classList.contains("hidden")) closeCodex();
+      else if (state.paused) togglePause(false);
+      else if (state.selectedSlot || state.hero.selected || state.militiaMode || state.inspectedEnemy) {
+        closeEnemyInspector(); closePanel(); setHeroSelected(false); setMilitiaMode(false);
+      } else togglePause(true);
+      return;
+    }
+    if (!ui.codex.classList.contains("hidden") || !ui.techTree.classList.contains("hidden")) return;
+    if (event.code === "Space") { event.preventDefault(); togglePause(); return; }
+    if (state.paused) {
+      if (event.key === "Tab") {
+        const buttons = [ui.resume, ui.pauseRestart, ui.pauseCampaign];
+        const index = buttons.indexOf(document.activeElement);
+        event.preventDefault();
+        buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+      }
+      return;
+    }
+    const key = event.key.toLowerCase();
+    if (key === "w") startWave();
+    if (key === "q") castHeroSkill();
+    if (key === "e") castHeroSupport();
+    if (key === "r") setMilitiaMode(!state.militiaMode);
+    if (["1", "2", "3"].includes(key)) { state.speed = Number(key); ui.speed.textContent = `${key}×`; }
+  }
 
   function bindEvents() {
     canvas.addEventListener("pointerdown",handlePointerDown);canvas.addEventListener("contextmenu",event=>event.preventDefault());canvas.addEventListener("pointermove",handlePointerMove);canvas.addEventListener("pointerleave",()=>{hoveredSlot=null;hoveredHero=false;hoveredEnemy=null;ui.tooltip.classList.add("hidden");});
@@ -2369,10 +2442,13 @@
     ui.heroSkill.addEventListener("click",castHeroSkill);
     ui.heroSupport.addEventListener("click",castHeroSupport);
     ui.militia.addEventListener("click",()=>setMilitiaMode(!state.militiaMode));
-    ui.pause.addEventListener("click",()=>togglePause());ui.pauseScreen.addEventListener("click",()=>togglePause(false));
+    ui.pause.addEventListener("click",()=>togglePause());
+    ui.resume.addEventListener("click",()=>togglePause(false));
+    ui.pauseRestart.addEventListener("click",restartGame);
+    ui.pauseCampaign.addEventListener("click",showCampaign);
     ui.speed.addEventListener("click",()=>{state.speed=state.speed===1?2:state.speed===2?3:1;ui.speed.textContent=`${state.speed}×`;showToast(`Brzina ${state.speed}×`);});
     ui.sound.addEventListener("click",()=>{soundEnabled=!soundEnabled;ui.sound.textContent=soundEnabled?"♪":"×";ui.sound.style.opacity=soundEnabled?"1":".55";if(soundEnabled){ensureAudio();playSound("click");}});
-    window.addEventListener("keydown",event=>{if(event.key==="Escape"){if(!ui.techTree.classList.contains("hidden"))closeTechTree();else if(!ui.codex.classList.contains("hidden"))closeCodex();else{closeEnemyInspector();closePanel();setHeroSelected(false);setMilitiaMode(false);}return;}if(!ui.codex.classList.contains("hidden")||!ui.techTree.classList.contains("hidden"))return;if(event.code==="Space"){event.preventDefault();togglePause();}if(event.key.toLowerCase()==="w")startWave();if(event.key.toLowerCase()==="q")castHeroSkill();if(event.key.toLowerCase()==="e")castHeroSupport();if(event.key.toLowerCase()==="r")setMilitiaMode(!state.militiaMode);if(event.key==="1"){state.speed=1;ui.speed.textContent="1×";}if(event.key==="2"){state.speed=2;ui.speed.textContent="2×";}if(event.key==="3"){state.speed=3;ui.speed.textContent="3×";}});
+    window.addEventListener("keydown",handleKeyDown);
     document.addEventListener("visibilitychange",()=>{if(document.hidden&&state.started&&!state.ended)togglePause(true);});
   }
 
