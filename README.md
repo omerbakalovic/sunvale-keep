@@ -35,7 +35,11 @@ Zatim otvori `http://127.0.0.1:4173`.
 
 ## Sadržaj
 
-- dva igriva nivoa: klasična dolina i uravnoteženi Prijevoj Dvije Ceste s dva pravca napada
+- četiri odmah dostupne misije i direktan prelazak u sljedeću nakon pobjede
+- Sunvale Keep i Prijevoj Dvije Ceste uvode odbranu jednog i dva pravca
+- Ledeni zavoj ima 14 placeva i dvije ledene dionice koje kopnene neprijatelje usporavaju za 40%
+- Ždrijelo vatre ima 16 placeva i dva prilaza s po jednim Čuvarom u završnom valu
+- na mapama s dva pravca brojevi uz ulaze pokazuju koliko neprijatelja tim putem dolazi u idućem valu
 - po 10 valova na svakom nivou i završni boss Čuvar trnja
 - neprijatelji ulaze u odvojenim grupama i raspoređuju se po širini ceste
 - leteće Harpije koje pješadija i milicija ne mogu ciljati ni zaustaviti

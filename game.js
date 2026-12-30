@@ -64,7 +64,7 @@
     heroSupport: $("heroSupportButton"), heroSupportText: $("heroSupportText"), heroBanner: $("heroCommandBanner"),
     militia: $("militiaButton"), militiaCooldown: $("militiaCooldown"), militiaBanner: $("militiaCommandBanner"),
     startScreen: $("startScreen"), play: $("playBtn"), endScreen: $("endScreen"), restart: $("restartBtn"),
-    campaignButton: $("campaignBtn"), endTech: $("endTechBtn"),
+    campaignButton: $("campaignBtn"), endTech: $("endTechBtn"), nextLevel: $("nextLevelBtn"),
     campaignKicker: $("campaignKicker"), campaignTitle: $("campaignTitle"), campaignIntro: $("campaignIntro"),
     levelSelect: $("levelSelect"), openTechFromCampaign: $("openTechFromCampaign"),
     endEmblem: $("endEmblem"), endKicker: $("endKicker"), endTitle: $("endTitle"), endMessage: $("endMessage"),
@@ -186,6 +186,76 @@
     { id: "unitVeterans", branch: "unit", tier: 3, cost: 2, requires: "unitDamage", icon: "⚑", name: "Sunčani stijeg", effect: "Brži napad, povratak i duži Zavjet" }
   ];
 
+  const points = pairs => pairs.map(([x, y]) => ({ x, y }));
+  const emberRoad = points([
+    [560,350],[617,363],[672,370],[729,366],[777,350],[852,310],[898,289],
+    [943,278],[982,277],[1020,287],[1056,302],[1115,334],[1155,344],[1205,349],[1310,347]
+  ]);
+
+  const frost = {
+    id: "frost", number: 3, name: "Ledeni zavoj", subtitle: "Zimska zasjeda",
+    description: "Led usporava kopnene mete za 40%. Pokrij plave zavoje bombama, a strijelce sačuvaj za harpije.",
+    map: "assets/frost-map.png", heroSpawn: { x: 700, y: 318 },
+    lives: 20, coins: 360, enemyScalePerWave: .065,
+    entrances: [{ x: 42, y: 300, label: "LEDENI KLANAC" }],
+    exit: { x: 1238, y: 395, label: "BRANI PREVOJ" },
+    paths: [points([
+      [-30,299],[80,301],[129,308],[165,323],[193,346],[212,373],[237,442],
+      [258,472],[288,497],[322,512],[366,519],[413,511],[450,494],[486,461],
+      [513,416],[550,337],[586,281],[626,239],[673,211],[714,192],[756,182],
+      [799,183],[841,194],[877,216],[900,240],[914,271],[932,314],[951,344],
+      [988,374],[1033,396],[1079,408],[1126,412],[1175,406],[1248,391],[1310,386]
+    ])],
+    iceSections: [[8, 12], [19, 23]],
+    slots: points([
+      [159,260],[164,390],[286,425],[386,465],[499,526],[495,331],[641,297],
+      [660,161],[784,235],[853,142],[873,306],[1002,319],[1078,459],[1140,360]
+    ]).map(slot => ({ ...slot, routeId: 0 })),
+    waves: [
+      [["sprout",16],["wisp",5]],
+      [["raider",10],["sprout",16],["wisp",6]],
+      [["brute",4],["wisp",10],["harpy",3,0,"single"]],
+      [["sprout",24],["brute",5],["raider",12]],
+      [["harpy",6],["wisp",14],["raider",16]],
+      [["brute",9],["sprout",18],["wisp",12]],
+      [["raider",16],["harpy",10],["wisp",18]],
+      [["brute",12],["raider",16],["wisp",18]],
+      [["wisp",20],["harpy",14],["brute",12]],
+      [["brute",10],["boss",1],["wisp",22],["harpy",14],["raider",16]]
+    ]
+  };
+
+  const ember = {
+    id: "ember", number: 4, name: "Ždrijelo vatre", subtitle: "Opsada na dva fronta",
+    description: "Napadi se smjenjuju između dva prilaza. Prati brojke na ulazima i spremi se za dva Čuvara u završnom valu.",
+    map: "assets/ember-map.png", heroSpawn: { x: 636, y: 428 },
+    lives: 20, coins: 405, enemyScalePerWave: .06,
+    entrances: [{ x: 42, y: 219, label: "SJEVER" }, { x: 42, y: 514, label: "JUG" }],
+    exit: { x: 1238, y: 348, label: "BRANI VRATA" },
+    paths: [
+      [...points([[-30,220],[132,215],[253,208],[340,210],[392,218],[438,234],[474,254],[501,280],[531,318]]), ...emberRoad],
+      [...points([[-30,514],[169,511],[309,507],[366,497],[411,481],[455,458],[490,428],[522,389]]), ...emberRoad]
+    ],
+    slots: [
+      ...points([[168,260],[327,163],[405,271],[525,244]]).map(slot => ({ ...slot, routeId: 0 })),
+      ...points([[175,464],[329,453],[428,525],[548,438]]).map(slot => ({ ...slot, routeId: 1 })),
+      ...points([[486,347],[635,316],[726,414],[791,281],[914,337],[1004,232],[1081,369],[1123,282]])
+        .map(slot => ({ ...slot, routeId: 0 }))
+    ],
+    waves: [
+      [["sprout",16,0],["raider",6,1],["harpy",2,1,"single"]],
+      [["brute",3,1],["sprout",18,1],["wisp",8,0]],
+      [["raider",14,0],["harpy",6,1,"single"],["sprout",14,0]],
+      [["wisp",12,1],["brute",5,0],["harpy",6,0],["raider",10,1]],
+      [["brute",7,1],["sprout",20,0],["harpy",8,1]],
+      [["harpy",10,0],["wisp",16,1],["raider",20,0]],
+      [["brute",10,"split"],["wisp",16,0],["harpy",10,1]],
+      [["sprout",22,1],["brute",12,0],["wisp",18,1],["harpy",10,0]],
+      [["harpy",16,"split"],["brute",12,1],["raider",18,0],["wisp",14,1]],
+      [["brute",12,"split"],["boss",1,0],["boss",1,1],["harpy",16,"split"],["wisp",20,"split"]]
+    ]
+  };
+
   const LEVELS = [
     {
       id: "sunvale",
@@ -279,7 +349,8 @@
         [["brute", 12, "split"], ["raider", 18, "split"], ["harpy", 16, "split"]],
         [["harpy", 18, "split"], ["brute", 12, "split"], ["wisp", 14, "split"], ["boss", 1, 0], ["boss", 1, 1]]
       ]
-    }
+    },
+    frost, ember
   ];
 
   const levelMaps = LEVELS.map(level => Object.assign(new Image(), { src: level.map }));
@@ -431,6 +502,7 @@
       levelId: activeLevel.id,
       lives: activeLevel.lives, coins: activeLevel.coins, waveIndex: 0, waveActive: false,
       preparing: true, intermission: WAVE_COUNTDOWN, spawnQueue: [], spawnClock: 0,
+      routeCounts: countByRoute(0),
       enemies: [], soldiers: [], projectiles: [], particles: [], floaters: [],
       selectedSlot: null, selectedTower: null, inspectedEnemy: null, kills: 0, elapsed: 0,
       flash: 0, airWarningShown: false,
@@ -498,6 +570,14 @@
       if (typeGroupIndex < waves[index].length - 1) queue.push({ wait: .75 });
     });
     return queue;
+  }
+
+  function countByRoute(index) {
+    const counts = paths.map(() => 0);
+    for (const spawn of getWaveQueue(index)) {
+      if (spawn.type) counts[spawn.routeId]++;
+    }
+    return counts;
   }
 
   function waveLabel(index) {
@@ -671,7 +751,9 @@
         }
       } else {
         e.moving = true;
-        e.distance += e.speed * dt;
+        const onIce = !isFlying(e) && activeLevel.iceSections?.some(([start, end]) =>
+          e.distance >= pathSegments[e.routeId][start].start && e.distance < pathSegments[e.routeId][end].start);
+        e.distance += e.speed * dt * (onIce ? .6 : 1);
       }
       const pathLength = pathLengths[e.routeId];
       const pos = pointOnPath(e.distance, e.routeId);
@@ -1323,12 +1405,14 @@
     state.waveActive = false;
     state.waveIndex++;
     if (state.waveIndex >= waves.length) {
-      setTimeout(() => endGame(true), 450);
+      const battle = state;
+      setTimeout(() => { if (state === battle) endGame(true); }, 450);
       return;
     }
     const reward = 45 + state.waveIndex * 5;
     state.coins += reward;
     state.intermission = WAVE_COUNTDOWN;
+    state.routeCounts = countByRoute(state.waveIndex);
     addFloater(W / 2, 105, `Val očišćen  +${reward}`, "#fff4ac", 1.5);
     playSound("complete");
     updateHud();
@@ -1348,10 +1432,13 @@
       saveCampaignProgress();
     }
     ui.endEmblem.textContent = victory ? "★" : "✕";
-    ui.endKicker.textContent = victory ? `${activeLevel.subtitle.toUpperCase()} JE ODBRANJEN` : "JEZGRA JE PALA";
+    ui.endKicker.textContent = victory ? `ODBRANJENO • ${activeLevel.name.toUpperCase()}` : "JEZGRA JE PALA";
+    const hasNext = victory && activeLevelIndex + 1 < LEVELS.length;
+    ui.nextLevel.classList.toggle("hidden", !hasNext);
+    ui.restart.className = hasNext ? "secondary-button" : "primary-button";
     ui.endTitle.textContent = victory ? "Pobjeda!" : "Pokušaj ponovno";
     ui.endMessage.textContent = victory
-      ? `${activeLevel.name} je siguran. Preostalo je ${state.lives} života.${newStars ? ` Osvojio si ${newStars === 1 ? "1 novu zvijezdu" : `${newStars} nove zvijezde`} za tehnološko stablo.` : " Najbolji rezultat na ovoj mapi ostaje sačuvan."}`
+      ? `Preostalo je ${state.lives} života.${newStars ? ` Osvojio si ${newStars === 1 ? "1 novu zvijezdu" : `${newStars} nove zvijezde`} za tehnološko stablo.` : " Najbolji rezultat na ovoj mapi ostaje sačuvan."}`
       : "Neprijatelji su probili obranu. Drugačiji raspored kula mogao bi preokrenuti bitku.";
     ui.resultStars.textContent = stars;
     ui.resultKills.textContent = state.kills;
@@ -1493,22 +1580,17 @@
       const best = progress.bestStars[level.id] || 0;
       const stars = `${"★".repeat(best)}${"☆".repeat(3 - best)}`;
       const selected = index === activeLevelIndex;
-      const flyingCount = level.waves.flat().some(([type]) => enemyTypes[type].flying);
       return `
-        <button class="level-card ${selected ? "selected" : ""} ${best ? "completed" : ""}" data-level="${index}">
+        <button class="level-card ${selected ? "selected" : ""}" data-level="${index}" aria-pressed="${selected}">
           <span class="level-card-art" style="background-image:url('${level.map}')">
             <b class="level-number">${level.number}</b>
           </span>
           <span class="level-card-copy">
-            <small>${level.subtitle.toUpperCase()}</small>
             <h3>${level.name}</h3>
-            <p>${level.description}</p>
             <span class="level-card-meta">
               <span>${level.paths.length} ${level.paths.length === 1 ? "pravac" : "pravca"}</span>
               <span>${level.waves.length} valova</span>
-              ${flyingCount ? "<span>LETEĆI</span>" : ""}
-              <span class="level-stars">${stars}</span>
-              <span class="level-status">${best ? `NAJBOLJE ${best}/3` : "DOSTUPNO"}</span>
+              <span class="level-stars" aria-label="${best} od 3 zvjezdice">${stars}</span>
             </span>
           </span>
         </button>`;
@@ -1752,6 +1834,7 @@
   function openSlot(slot) {
     closeEnemyInspector();
     setHeroSelected(false);
+    ui.towerPanel.classList.toggle("panel-left", slot.x > W / 2);
     state.selectedSlot = slot;
     state.selectedTower = slot.tower;
     if (slot.tower) showTowerPanel(slot);
@@ -1875,6 +1958,7 @@
     if (mapImage.complete && mapImage.naturalWidth) ctx.drawImage(mapImage, 0, 0, W, H);
     else { ctx.fillStyle = "#78bd49"; ctx.fillRect(0, 0, W, H); drawFallbackPath(); }
     drawAtmosphere();
+    if (activeLevel.iceSections) drawIce();
     drawRouteMarkers();
     slots.forEach(drawSlot);
     drawHeroCommand(state.hero);
@@ -1911,6 +1995,46 @@
     ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
   }
 
+  function drawIce() {
+    ctx.save();
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    for (const [first, last] of activeLevel.iceSections) {
+      const road = paths[0];
+      ctx.beginPath();
+      ctx.moveTo(road[first].x, road[first].y);
+      for (let i = first + 1; i <= last; i++) ctx.lineTo(road[i].x, road[i].y);
+      ctx.strokeStyle = "#ddfaff85"; ctx.lineWidth = 44; ctx.stroke();
+      const glaze = ctx.createLinearGradient(road[first].x, 0, road[last].x, 0);
+      for (const [at,color] of [[0,"#77dffc40"],[.28,"#38aaceaa"],[.52,"#93e4ffce"],[.72,"#329ed8b8"],[1,"#a4efff40"]]) {
+        glaze.addColorStop(at, color);
+      }
+      ctx.strokeStyle = glaze; ctx.lineWidth = 42; ctx.stroke();
+      for (let i = first; i <= last; i++) {
+        ctx.save();
+        ctx.translate(road[i].x, road[i].y);
+        ctx.rotate(Math.atan2(road[i+1].y-road[i].y, road[i+1].x-road[i].x));
+        ctx.strokeStyle = "#f4ffffac"; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let j = 0; j < 11; j++) {
+          const x = Math.sin(i*37+j*3)*18, y = Math.cos(i*21+j*5)*17;
+          ctx.moveTo(x,y); ctx.lineTo(x+3+j%7,y-1);
+        }
+        ctx.stroke();
+        if (i !== (first + last) / 2) { ctx.restore(); continue; }
+        ctx.rotate(i * .83);
+        ctx.strokeStyle = "#f4ffff"; ctx.lineWidth = 1.7;
+        for (let arm = 0; arm < 6; arm++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,12);
+          ctx.moveTo(-4,7); ctx.lineTo(0,4); ctx.lineTo(4,7); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawRouteMarkers() {
     const pulse = 1 + Math.sin(performance.now()/180) * .07;
     activeLevel.entrances.forEach((entrance, routeId) => {
@@ -1927,7 +2051,12 @@
       ctx.fillStyle="#c9483f";ctx.strokeStyle="#ffe0a1";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,20,0,Math.PI*2);ctx.fill();ctx.stroke();
       ctx.save();ctx.rotate(routeAngle);ctx.fillStyle="#fff2c2";ctx.beginPath();ctx.moveTo(-7,-10);ctx.lineTo(9,0);ctx.lineTo(-7,10);ctx.closePath();ctx.fill();ctx.restore();
       ctx.fillStyle="rgba(70,27,27,.92)";roundRect(edgeOffsetX-labelWidth/2,edgeOffsetY,labelWidth,25,5);ctx.fill();
-      ctx.fillStyle="#ffe2ae";ctx.font="900 10px Nunito";ctx.textAlign="center";ctx.fillText(entrance.label,edgeOffsetX,edgeOffsetY+17);ctx.restore();
+      ctx.fillStyle="#ffe2ae";ctx.font="900 10px Nunito";ctx.textAlign="center";ctx.fillText(entrance.label,edgeOffsetX,edgeOffsetY+17);
+      if (!state.waveActive && state.waveIndex < waves.length && paths.length > 1) {
+        ctx.fillStyle = "#471b19"; ctx.beginPath(); ctx.arc(26,6,18,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#ffe18b"; ctx.font = "900 21px Nunito"; ctx.fillText(state.routeCounts[routeId],26,13);
+      }
+      ctx.restore();
     });
 
     // Defended exit gate
@@ -2444,6 +2573,11 @@
     ui.militia.addEventListener("click",()=>setMilitiaMode(!state.militiaMode));
     ui.pause.addEventListener("click",()=>togglePause());
     ui.resume.addEventListener("click",()=>togglePause(false));
+    ui.nextLevel.addEventListener("click", () => {
+      if (!state.ended || state.lives <= 0 || activeLevelIndex + 1 >= LEVELS.length) return;
+      selectLevel(activeLevelIndex + 1);
+      beginGame();
+    });
     ui.pauseRestart.addEventListener("click",restartGame);
     ui.pauseCampaign.addEventListener("click",showCampaign);
     ui.speed.addEventListener("click",()=>{state.speed=state.speed===1?2:state.speed===2?3:1;ui.speed.textContent=`${state.speed}×`;showToast(`Brzina ${state.speed}×`);});

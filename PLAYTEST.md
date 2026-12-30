@@ -1,3 +1,9 @@
+# Kampanja 0.7
+
+Simulacija stvarne borbe s početnim budžetom, bez tehnologija, koristila je kupovinu, nadogradnje i Luminu Novu. Uz mortar na prvom zaleđenom zavoju, magiju na drugom i strijelce u sredini, Ledeni zavoj završen je sa 20 života. U Ždrijelu vatre mortar kod spoja i dva magijska tornja iza njega izdržali su svih deset valova uz 19 preostalih života. Ovo je uzorak jedne strategije po mapi.
+
+U Chromiumu su provjereni izbor nivoa, svih 30 novih placeva, kupovina mortara, pokretanje vala, pauza i povratak u kampanju na 1280 × 720, 844 × 390 i 568 × 320. Mobilne provjere koristile su emulaciju dodira. Meni za gradnju se otvara nasuprot placu kako se prvi dodir ne bi pretvorio u kupovinu.
+
 # Razvojni prolaz — 10. septembar 2026.
 
 Igrano kroz kontrole u Chromiumu pomoću agent-browsera, bez dodavanja novca ili preskakanja valova. Brzina 1×–3×; ovo je kratki razvojni prolaz, ne potvrda ukupnog balansa kampanje.
